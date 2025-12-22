@@ -55,7 +55,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       const storedUser = localStorage.getItem("user");
       return storedUser ? JSON.parse(storedUser) : null;
     } catch (error) {
-      console.error("User ma'lumotlani o'qishda xato bo", error);
+      console.error("User ma'lumotlani o'qishda xato bor", error);
       return null;
     }
   });

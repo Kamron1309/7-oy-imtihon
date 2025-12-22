@@ -47,7 +47,7 @@ export default function CourseCardsFlex({ apiUrl = "/api/courses", useAxiosClien
         const payload = res.data && Array.isArray(res.data) ? res.data : res.data?.data ?? [];
         if (mounted) setCourses(payload);
       } catch (err: any) {
-        if (mounted) setError(err?.message || "Kurslarni yuklashda xatoli boo");
+        if (mounted) setError(err?.message || "Kurslarni yuklashda xatoli bor");
       } finally {
         if (mounted) setLoading(false);
       }
@@ -136,7 +136,7 @@ export default function CourseCardsFlex({ apiUrl = "/api/courses", useAxiosClien
                 ? c.description.length > 140
                   ? c.description.slice(0, 137) + "..."
                   : c.description
-                : "Kurs haqida ma'lumot yo"}
+                : "Kurs haqida ma'lumot yo'q"}
             </Typography>
 
             <Typography variant="caption" color="text.secondary">
@@ -157,4 +157,3 @@ export default function CourseCardsFlex({ apiUrl = "/api/courses", useAxiosClien
     </Box>
   );
 }
-

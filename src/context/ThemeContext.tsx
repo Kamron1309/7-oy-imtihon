@@ -12,8 +12,8 @@ export const ThemeProviderWrapper = ({ children }: { children: React.ReactNode }
         palette: {
           mode,
           background: {
-            default: mode === "dark" ? "#121212" : "#fafafa",
-            paper: mode === "dark" ? "#1e1e1e" : "#fff",
+            default: mode === "dark" ? "#126fefff" : "#c7eb13ff",
+            paper: mode === "dark" ? "#37e30cff" : "#78c8f7ff",
           },
         },
       }),

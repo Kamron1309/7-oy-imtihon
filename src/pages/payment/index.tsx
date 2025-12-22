@@ -1,16 +1,11 @@
-import { useEffect, useState } from "react";
-import { getPayments } from "../../api/payments";
-import {
-  Paper,
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableRow,
-  Typography,
-} from "@mui/material";
 
-export default function Payments() {
+import { useEffect, useState } from "react";
+import { Table, Typography, Tag, Spin, Card, Empty } from "antd";
+import { getPayments } from "../../api/payments";
+
+const { Title } = Typography;
+
+const Payments = () => {
   const [payments, setPayments] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -18,124 +13,81 @@ export default function Payments() {
     (async () => {
       try {
         const res = await getPayments();
-        console.log("Payments", res);
-        setPayments(res);
+        setPayments(res || []);
       } catch (err) {
-        console.error("Xatolik", err);
+        console.error("Xatolik:", err);
       } finally {
         setLoading(false);
       }
     })();
   }, []);
 
-  if (loading)
-    return (
-      <Typography sx={{ color: "green", fontFamily: '"Bitcount Grid Single", sans-serif', textAlign: "center", mt: 3 }}>
-      </Typography>
-    );
+  const columns = [
+    {
+      title: "Talaba",
+      dataIndex: "student_name",
+      key: "student_name",
+      render: (text: string) => text || "-",
+    },
+    {
+      title: "Kurs",
+      dataIndex: "course_name",
+      key: "course_name",
+      render: (text: string) => text || "-",
+    },
+    {
+      title: "Summa",
+      dataIndex: "amount",
+      key: "amount",
+      render: (amount: number) =>
+        amount ? `${amount.toLocaleString()} so‘m` : "-",
+    },
+    {
+      title: "To‘lov turi",
+      dataIndex: "type",
+      key: "type",
+      render: (text: string) => text || "-",
+    },
+    {
+      title: "Sana",
+      dataIndex: "date",
+      key: "date",
+      render: (date: string) =>
+        date ? new Date(date).toLocaleDateString("uz-UZ") : "-",
+    },
+    {
+      title: "Holat",
+      dataIndex: "status",
+      key: "status",
+      render: (status: string) => {
+        if (status === "success") return <Tag color="green">Muvaffaqiyatli</Tag>;
+        if (status === "pending") return <Tag color="orange">Kutilmoqda</Tag>;
+        if (status === "failed") return <Tag color="red">Bekor qilingan</Tag>;
+        return <Tag>Maʼlum emas</Tag>;
+      },
+    },
+  ];
 
   return (
-    <Paper sx={{ p: 3, }}>
-      <Typography variant="h6" sx={{ mb: 2 }}>
-        To‘lovlani ro‘yxati
-      </Typography>
+    <Card>
+      <Title level={4}>To‘lovlar ro‘yxati</Title>
 
-      {payments.length === 0 ? (
-        <Typography
-          sx={{
-            color: "green",
-            fontFamily: '"Bitcount Grid Single", sans-serif',
-            textAlign: "center",
-          }}
-        >
-          Tolov amalga oshirilnmagan !
-        </Typography>
+      {loading ? (
+        <div style={{ textAlign: "center", padding: 40 }}>
+          <Spin size="large" />
+        </div>
+      ) : payments.length === 0 ? (
+        <Empty description="To‘lovlar mavjud emas" />
       ) : (
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell sx={{ color: "#fff" }}>Talaba</TableCell>
-              <TableCell sx={{ color: "#fff" }}>Kurs</TableCell>
-              <TableCell sx={{ color: "#fff" }}>Summa</TableCell>
-              <TableCell sx={{ color: "#fff" }}>Turi</TableCell>
-              <TableCell sx={{ color: "#fff" }}>Sana</TableCell>
-              <TableCell sx={{ color: "#fff" }}>Holat</TableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {payments.map((p: any, i: number) => (
-              <TableRow key={i}>
-                <TableCell sx={{ color: "#fff" }}>{p.student_name || "-"}</TableCell>
-                <TableCell sx={{ color: "#fff" }}>{p.course_name || "-"}</TableCell>
-                <TableCell sx={{ color: "#fff" }}>
-                  {p.amount ? `${p.amount} so‘m` : "-"}
-                </TableCell>
-                <TableCell sx={{ color: "#fff" }}>
-                  {p.type || "-"}
-                </TableCell>
-                <TableCell sx={{ color: "#fff" }}>
-                  {p.date ? new Date(p.date).toLocaleDateString("uz-UZ") : "-"}
-                </TableCell>
-                <TableCell
-                  sx={{
-                    color:
-                      p.status === "success"
-                        ? "lightgreen"
-                        : p.status === "pending"
-                          ? "orange"
-                          : "red",
-                  }}
-                >
-                  {p.status || "nomalum"}
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        <Table
+          columns={columns}
+          dataSource={payments}
+          rowKey={(record, index) => index}
+          pagination={{ pageSize: 8 }}
+        />
       )}
-      : (
-      <Table>
-        <TableHead>
-          <TableRow>
-            <TableCell sx={{ color: "#fff" }}>Talaba</TableCell>
-            <TableCell sx={{ color: "#fff" }}>Kurs</TableCell>
-            <TableCell sx={{ color: "#fff" }}>Summa</TableCell>
-            <TableCell sx={{ color: "#fff" }}>Turi</TableCell>
-            <TableCell sx={{ color: "#fff" }}>Sana</TableCell>
-            <TableCell sx={{ color: "#fff" }}>Holat</TableCell>
-          </TableRow>
-        </TableHead>
-        <TableBody>
-          {payments.map((p: any, i: number) => (
-            <TableRow key={i}>
-              <TableCell sx={{ color: "#fff" }}>{p.student_name || "-"}</TableCell>
-              <TableCell sx={{ color: "#fff" }}>{p.course_name || "-"}</TableCell>
-              <TableCell sx={{ color: "#fff" }}>
-                {p.amount ? `${p.amount} so‘m` : "-"}
-              </TableCell>
-              <TableCell sx={{ color: "#fff" }}>
-                {p.type || "malumot yoq"}
-              </TableCell>
-              <TableCell sx={{ color: "#fff" }}>
-                {new Date(p.date).toLocaleDateString("uz-UZ")}
-              </TableCell>
-              <TableCell
-                sx={{
-                  color:
-                    p.status === "success"
-                      ? "lightgreen"
-                      : p.status === "pending"
-                        ? "orange"
-                        : "red",
-                }}
-              >
-                {p.status || "nomoti ___"}
-              </TableCell>
-            </TableRow>
-          ))}
-        </TableBody>
-      </Table>
-      )
-    </Paper>
+    </Card>
   );
-}
+};
+
+export default Payments;
